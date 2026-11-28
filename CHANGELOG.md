@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.5.3](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.5.2...v2.5.3) (2026-11-28)
+
+
+### 🔧 Maintenance
+
+* **deps-dev:** bump @biomejs/biome from 2.6.6 to 2.6.7 in the npm-development group ([#88](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/88)) ([9d85b56](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/9d85b5624d55386a5a8543a2f0ee2bae1c818fd7))
+* **deps-dev:** bump @biomejs/biome from 2.6.7 to 2.6.8 in the npm-development group ([#89](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/89)) ([b31a44b](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/b31a44bc5f1f5a781adf28813623c4f8994b7984))
+* **deps-dev:** bump @biomejs/biome from 2.6.8 to 2.6.9 in the npm-development group ([#91](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/91)) ([4bdc1f4](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/4bdc1f471b6bb89c107d60bb25db4d46a4e3cacf))
+* **deps:** bump tsdav to 2.5.1 and node-ical to 0.27.7 ([#92](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/92)) ([b851e52](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/b851e5227e62b240cf70f1b1ead496f608b8c11e))
+
 ## [2.5.2](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.5.1...v2.5.2) (2026-11-15)
 
 
