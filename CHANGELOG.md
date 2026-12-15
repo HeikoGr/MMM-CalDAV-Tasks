@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.5.4](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.5.3...v2.5.4) (2026-12-15)
+
+
+### 🔧 Maintenance
+
+* **deps:** bump tsdav to 2.5.2, @biomejs/biome to 2.6.11 and update mmm-shared ([#99](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/99)) ([27abfd4](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/27abfd4904f09bd7a58236658c74e95299473948))
+
 ## [2.5.3](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.5.2...v2.5.3) (2026-11-28)
 
 
