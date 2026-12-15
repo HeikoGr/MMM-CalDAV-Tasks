@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.5.5](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.5.4...v2.5.5) (2026-12-15)
+
+
+### 🔧 Maintenance
+
+* **deps:** bump the actions group across 1 directory with 2 updates ([#98](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/98)) ([c78dee8](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/c78dee87e9e5f56d9050f8c4541953c6e3a99f62))
+
 ## [2.5.4](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.5.3...v2.5.4) (2026-12-15)
 
 
