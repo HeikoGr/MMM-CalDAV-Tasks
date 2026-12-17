@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { validateConfig, getDefaults } = require("../lib/config-validator");
+const { validateConfig } = require("../lib/config-validator");
 
 const auth = {
   url: "https://dav.example/remote.php/dav/",
@@ -61,8 +61,21 @@ test("user values win over defaults", () => {
   assert.deepEqual(config.includeCalendars, ["Privat"]);
 });
 
-test("getDefaults covers the options the request paths rely on", () => {
-  const defaults = getDefaults();
+test("quietHours may be null or a window, nothing else", () => {
+  assert.equal(validateConfig({ webDavAuth: auth, quietHours: null }).valid, true);
+  assert.equal(validateConfig({ webDavAuth: auth, quietHours: { from: "23:00", to: 6 } }).valid, true);
+
+  const { errors } = validateConfig({ webDavAuth: auth, quietHours: "23:00" });
+  assert.equal(errors[0].message, '"quietHours" must be object or null, got string.');
+});
+
+test("null credentials are reported instead of crashing", () => {
+  const { errors } = validateConfig({ webDavAuth: null });
+  assert.equal(errors[0].key, "webDavAuth");
+});
+
+test("the defaults cover the options the request paths rely on", () => {
+  const { config: defaults } = validateConfig({ webDavAuth: auth });
 
   // Both getData() and the toggle path read these without a fallback.
   assert.equal(typeof defaults.requestTimeout, "number");
