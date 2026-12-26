@@ -39,9 +39,14 @@ This directory contains the repository's additional technical and development do
   `uncompleteVTodo` for a completed one. The frontend sends the state it now shows
   (`checked`/`unchecked`) and `node_helper` picks the matching path.
 - Completing one occurrence of a recurring task is two writes: a standalone copy of the
-  finished occurrence (new UID, no `RRULE`, no `EXDATE`, no `VALARM`) and the series moved on
+  finished occurrence (new UID, no `RRULE`, `RDATE`, `EXDATE` or `VALARM`) and the series moved on
   to its next due date; dates excluded with `EXDATE` are skipped. The copy is written first,
   so a failure in the second write cannot lose the completion. If `COUNT`/`UNTIL` is exhausted, the task is simply completed in place.
+- Additional dates (`RDATE`) before the next regular occurrence become a second object: one
+  task that starts at the first of them and keeps the others as its own `RDATE`. The series
+  cannot move there itself, because its `RRULE` counts from `DTSTART` and would shift. Without
+  a rule, or once it has ended, the series itself moves from one additional date to the next.
+  Of a period (`VALUE=PERIOD`) only the start is used; the task keeps the length of the series.
 - An occurrence that was moved or changed on its own is a further `VTODO` with a
   `RECURRENCE-ID` in the same object. `splitOccurrences()` separates it from the series before
   anything is edited, and it is written back unchanged. The copy of a finished occurrence uses

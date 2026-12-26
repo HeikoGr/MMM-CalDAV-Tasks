@@ -45,7 +45,8 @@
   levels and password redaction apply.
 - The long-press toggle is the only path that writes to the server, and it works in both
   directions (`completeVTodo` / `uncompleteVTodo` in `lib/vtodo-completer.js`). Recurring
-  tasks are split into a completed occurrence plus a series moved to its next due date.
+  tasks are split into a completed occurrence plus a series moved to its next due date;
+  additional dates (`RDATE`) before that date become a task of their own.
 - ICS content is CRLF. `parseICS` strips the CR; keep it that way - matching against a
   component name with a trailing CR silently breaks every lookup. It also unfolds folded
   lines (`line`) while keeping the raw lines (`original`) for byte-identical write-back.
