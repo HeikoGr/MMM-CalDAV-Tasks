@@ -65,3 +65,21 @@ This directory contains the repository's additional technical and development do
   with their original folding.
 - The write path is covered by `tests/vtodo-completer.test.js`; run it with
   `node --run test`.
+
+## Standards
+
+Two test files check the module against the standards for tasks in a calendar, each test named
+after the section it covers:
+
+| File | Covers |
+|---|---|
+| `tests/rfc5545-recurrence.test.js` | RFC 5545 recurrence: every example of section 3.8.5.3 completed date by date, `EXDATE`, `RDATE`, `UNTIL`, time zones and DST |
+| `tests/rfc-format.test.js` | RFC 5545 file format, task properties and alarms; RFC 4791 (CalDAV) rules for writing objects; properties of RFC 7529, 7986, 9074 and 9253 |
+
+They cover what the module does with a task: read, show, complete, reopen. Events, scheduling
+and free/busy are out of scope.
+
+Known gap, kept as a `todo` test that runs but does not fail the suite:
+
+- RFC 7529 `SKIP` (for example "on the 31st, else the last day of the month"): completing an
+  occurrence moves `DTSTART`, so after February the series continues on the 28th.
