@@ -12,7 +12,7 @@
 cd ~/MagicMirror/modules
 git clone https://github.com/HeikoGr/MMM-CalDAV-Tasks
 cd MMM-CalDAV-Tasks
-npm install
+npm ci --omit=dev
 ```
 
 After installation, continue with [Nextcloud Preparation](Nextcloud-Preparation) and then [Quick Start](Quick-Start).

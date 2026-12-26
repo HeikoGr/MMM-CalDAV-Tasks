@@ -533,8 +533,6 @@ scripts/cli-debug.js
 
 ## See Also
 
-- [UTILITIES.md](UTILITIES.md) - Utility modules documentation
-- [REFACTORING_REPORT.md](REFACTORING_REPORT.md) - Refactoring details
 - [README.md](README.md) - Main module documentation
 
 ---

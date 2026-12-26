@@ -331,9 +331,7 @@ cp config/config.template.js config/.config.js
 
 ## Weiterführende Dokumentation
 
-- [UTILITIES.md](UTILITIES.md) - Dokumentation der Utility-Module
 - [README.md](README.md) - Haupt-Dokumentation des Moduls
-- [REFACTORING_REPORT.md](REFACTORING_REPORT.md) - Technischer Refactoring-Bericht
 
 ## Lizenz
 
