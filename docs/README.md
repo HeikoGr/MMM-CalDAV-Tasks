@@ -42,6 +42,11 @@ This directory contains the repository's additional technical and development do
   finished occurrence (new UID, no `RRULE`, no `EXDATE`, no `VALARM`) and the series moved on
   to its next due date; dates excluded with `EXDATE` are skipped. The copy is written first,
   so a failure in the second write cannot lose the completion. If `COUNT`/`UNTIL` is exhausted, the task is simply completed in place.
+- An occurrence that was moved or changed on its own is a further `VTODO` with a
+  `RECURRENCE-ID` in the same object. `splitOccurrences()` separates it from the series before
+  anything is edited, and it is written back unchanged. The copy of a finished occurrence uses
+  its changed form if there is one; occurrences already completed or cancelled on their own are
+  skipped. The display only shows the series itself, not the changed occurrences.
 - `lib/webDavHelper.js` keeps one logged-in client per account (URL + user + password) for
   ten minutes. The cache key is the account, so instances with different credentials never
   share a session.
