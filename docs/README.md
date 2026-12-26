@@ -39,9 +39,22 @@ This directory contains the repository's additional technical and development do
   `uncompleteVTodo` for a completed one. The frontend sends the state it now shows
   (`checked`/`unchecked`) and `node_helper` picks the matching path.
 - Completing one occurrence of a recurring task is two writes: a standalone copy of the
-  finished occurrence (new UID, no `RRULE`, no `VALARM`) and the series moved on to its
-  next due date. The copy is written first, so a failure in the second write cannot lose
-  the completion. If `COUNT`/`UNTIL` is exhausted, the task is simply completed in place.
+  finished occurrence (new UID, no `RRULE`, `RDATE`, `EXDATE` or `VALARM`) and the series moved on
+  to its next due date; dates excluded with `EXDATE` are skipped. The copy is written first,
+  so a failure in the second write cannot lose the completion. If `COUNT`/`UNTIL` is exhausted, the task is simply completed in place.
+- Additional dates (`RDATE`) before the next regular occurrence become a second object: one
+  task that starts at the first of them and keeps the others as its own `RDATE`. The series
+  cannot move there itself, because its `RRULE` counts from `DTSTART` and would shift. Without
+  a rule, or once it has ended, the series itself moves from one additional date to the next.
+  Of a period (`VALUE=PERIOD`) only the start is used; the task keeps the length of the series.
+- An occurrence that was moved or changed on its own is a further `VTODO` with a
+  `RECURRENCE-ID` in the same object. `splitOccurrences()` separates it from the series before
+  anything is edited, and it is written back unchanged. The copy of a finished occurrence uses
+  its changed form if there is one; occurrences already completed or cancelled on their own are
+  skipped, also when it is the one at `DTSTART` that another app finished. A series is displayed
+  as its current occurrence, in its changed form if there is one; later changed occurrences show
+  up when it is their turn. `buildCurrentOccurrence()` in `lib/vtodo-completer.js` picks it for
+  the display as well, so what is shown is what a long press completes.
 - `lib/webDavHelper.js` keeps one logged-in client per account (URL + user + password) for
   ten minutes. The cache key is the account, so instances with different credentials never
   share a session.
@@ -52,3 +65,21 @@ This directory contains the repository's additional technical and development do
   with their original folding.
 - The write path is covered by `tests/vtodo-completer.test.js`; run it with
   `node --run test`.
+
+## Standards
+
+Two test files check the module against the standards for tasks in a calendar, each test named
+after the section it covers:
+
+| File | Covers |
+|---|---|
+| `tests/rfc5545-recurrence.test.js` | RFC 5545 recurrence: every example of section 3.8.5.3 completed date by date, `EXDATE`, `RDATE`, `UNTIL`, time zones and DST |
+| `tests/rfc-format.test.js` | RFC 5545 file format, task properties and alarms; RFC 4791 (CalDAV) rules for writing objects; properties of RFC 7529, 7986, 9074 and 9253 |
+
+They cover what the module does with a task: read, show, complete, reopen. Events, scheduling
+and free/busy are out of scope.
+
+Known gap, kept as a `todo` test that runs but does not fail the suite:
+
+- RFC 7529 `SKIP` (for example "on the 31st, else the last day of the month"): completing an
+  occurrence moves `DTSTART`, so after February the series continues on the 28th.
