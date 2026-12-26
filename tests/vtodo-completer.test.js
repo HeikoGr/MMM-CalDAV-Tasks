@@ -465,3 +465,61 @@ test("an invalid rule fails without writing anything", async () => {
   await assert.rejects(completer.completeVTodo({}, FILENAME));
   assert.equal(puts.length, 0);
 });
+
+/** The series after completing its occurrence of 2099-01-05, or null if it ended. */
+async function moveSeries(rrule, lines, { start = "DTSTART:20990105T080000Z", due = "DUE:20990105T100000Z" } = {}) {
+  const ics = buildIcs({ rrule, extra: lines })
+    .replace("DTSTART:20200105T080000Z", start)
+    .replace("DUE:20200105T100000Z", due);
+  const { completer, puts } = makeCompleter(ics);
+  await completer.completeVTodo({}, FILENAME);
+  return { copy: puts[0].data, series: puts[1]?.data ?? null };
+}
+
+test("excluded dates (EXDATE) are skipped", async () => {
+  // Several values in one line and several lines are both allowed.
+  const { copy, series } = await moveSeries("FREQ=DAILY", [
+    "EXDATE:20990106T080000Z,20990107T080000Z",
+    "EXDATE:20990108T080000Z",
+  ]);
+  assert.equal(prop(series, "VTODO", "DTSTART"), "20990109T080000Z");
+  assert.ok(series.includes("EXDATE:20990106T080000Z,20990107T080000Z\r\n"), "the series keeps its exclusions");
+  assert.ok(!copy.includes("EXDATE"), "the finished occurrence does not recur, so it has none");
+});
+
+test("an excluded date matches in the form the series uses", async () => {
+  const berlin = {
+    start: "DTSTART;TZID=Europe/Berlin:20990105T080000",
+    due: "DUE;TZID=Europe/Berlin:20990105T100000",
+  };
+  const allDay = { start: "DTSTART;VALUE=DATE:20990105", due: "DUE;VALUE=DATE:20990105" };
+  for (const [label, line, form] of [
+    ["same time zone", "EXDATE;TZID=Europe/Berlin:20990106T080000", berlin],
+    ["UTC for a series with a time zone", "EXDATE:20990106T070000Z", berlin],
+    ["all-day series", "EXDATE;VALUE=DATE:20990106", allDay],
+    ["a date for a series with a time", "EXDATE;VALUE=DATE:20990106", undefined],
+  ]) {
+    const { series } = await moveSeries("FREQ=DAILY", [line], form);
+    assert.match(prop(series, "VTODO", "DTSTART"), /^20990107/, label);
+  }
+});
+
+test("an exclusion at another time of day leaves the occurrence alone", async () => {
+  const { series } = await moveSeries("FREQ=DAILY", ["EXDATE:20990106T090000Z"]);
+  assert.equal(prop(series, "VTODO", "DTSTART"), "20990106T080000Z");
+});
+
+test("excluded dates still use up COUNT, and the series ends when only they are left", async () => {
+  const moved = await moveSeries("FREQ=DAILY;COUNT=4", ["EXDATE:20990106T080000Z"]);
+  assert.equal(prop(moved.series, "VTODO", "DTSTART"), "20990107T080000Z");
+  assert.equal(prop(moved.series, "VTODO", "RRULE"), "FREQ=DAILY;COUNT=2");
+
+  const ended = await moveSeries("FREQ=DAILY;COUNT=2", ["EXDATE:20990106T080000Z"]);
+  assert.equal(ended.series, null);
+  assert.equal(prop(ended.copy, "VTODO", "STATUS"), "COMPLETED");
+});
+
+test("an unreadable exclusion does not block completing the task", async () => {
+  const { series } = await moveSeries("FREQ=DAILY", ["EXDATE:", "EXDATE:soon,20990106T080000Z"]);
+  assert.equal(prop(series, "VTODO", "DTSTART"), "20990107T080000Z");
+});

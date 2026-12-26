@@ -39,9 +39,9 @@ This directory contains the repository's additional technical and development do
   `uncompleteVTodo` for a completed one. The frontend sends the state it now shows
   (`checked`/`unchecked`) and `node_helper` picks the matching path.
 - Completing one occurrence of a recurring task is two writes: a standalone copy of the
-  finished occurrence (new UID, no `RRULE`, no `VALARM`) and the series moved on to its
-  next due date. The copy is written first, so a failure in the second write cannot lose
-  the completion. If `COUNT`/`UNTIL` is exhausted, the task is simply completed in place.
+  finished occurrence (new UID, no `RRULE`, no `EXDATE`, no `VALARM`) and the series moved on
+  to its next due date; dates excluded with `EXDATE` are skipped. The copy is written first,
+  so a failure in the second write cannot lose the completion. If `COUNT`/`UNTIL` is exhausted, the task is simply completed in place.
 - `lib/webDavHelper.js` keeps one logged-in client per account (URL + user + password) for
   ten minutes. The cache key is the account, so instances with different credentials never
   share a session.
