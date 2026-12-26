@@ -134,3 +134,14 @@ test("only the fields the display renders reach the browser, and it renders the 
     snapshot(TaskRenderer.renderModule({ toDoList: [{ summary: "Cal", tasks }], config, identifier: "m", now }));
   assert.deepEqual(render(calendar.tasks), render(full));
 });
+
+test("a task that repeats on additional dates (RDATE) only is marked as repeating", () => {
+  const icsStrings = [vtodo("extra", ["DTSTART:20261110T080000Z", "RDATE:20261120T080000Z"])];
+  const config = normalizeConfig({ webDavAuth: auth, showWithoutDue: true });
+  const [calendar] = buildTaskLists(
+    [{ url: "cal", summary: "Cal", icsStrings }],
+    config,
+    new Date("2026-11-12T12:00:00Z"),
+  ).calendars;
+  assert.equal(calendar.tasks[0].rrule, true);
+});
