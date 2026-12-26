@@ -819,3 +819,55 @@ test("reopening the last occurrence also reopens its moved form", async () => {
   assert.equal(reopened.puts[0].data.match(/STATUS:NEEDS-ACTION/g).length, 2);
   assert.doesNotMatch(reopened.puts[0].data, /COMPLETED/);
 });
+
+// Other apps complete one occurrence of a series by a changed form with STATUS:COMPLETED and
+// leave the series at its DTSTART. The current occurrence is then the next one still open.
+test("an occurrence finished in another app is neither recorded nor completed again", async () => {
+  const done = override("05", { status: "COMPLETED" });
+  const { completer, puts } = makeCompleter(calendar(MASTER, done, override("06", { status: "CANCELLED" })));
+  await completer.completeVTodo({}, FILENAME);
+
+  assert.equal(puts.length, 2);
+  const [copy, series] = puts.map((put) => put.data);
+  assert.equal(prop(copy, "VTODO", "DTSTART"), "20990107T080000", "the first one still open");
+  assert.equal(prop(copy, "VTODO", "DUE"), "20990107T100000");
+  assert.equal(prop(copy, "VTODO", "SUMMARY"), "Series");
+  assert.equal(prop(copy, "VTODO", "STATUS"), "COMPLETED");
+  assert.match(blockWith(series, "RRULE"), /DTSTART;TZID=Europe\/Berlin:20990108T080000\r\n/);
+  assert.equal(blockWith(series, "Moved 05"), done.join("\r\n"), "the record of the other app stays");
+});
+
+test("after one finished in another app, a moved occurrence is recorded as it was moved", async () => {
+  const { completer, puts } = makeCompleter(calendar(MASTER, override("05", { status: "COMPLETED" }), override("06")));
+  await completer.completeVTodo({}, FILENAME);
+  assert.equal(prop(puts[0].data, "VTODO", "SUMMARY"), "Moved 06");
+  assert.equal(prop(puts[0].data, "VTODO", "DTSTART"), "20990106T150000");
+  assert.ok(!puts[1].data.includes("Moved 06"));
+  assert.match(blockWith(puts[1].data, "RRULE"), /DTSTART;TZID=Europe\/Berlin:20990107T080000\r\n/);
+});
+
+test("after one finished in another app, an additional date is next and the rhythm stays", async () => {
+  const master = MASTER.map((line) => line.replace("FREQ=DAILY", "FREQ=WEEKLY;COUNT=3"));
+  master.splice(-1, 0, "RDATE;TZID=Europe/Berlin:20990108T080000,20990109T080000");
+  const { completer, puts } = makeCompleter(calendar(master, override("05", { status: "COMPLETED" })));
+  await completer.completeVTodo({}, FILENAME);
+
+  const [copy, extra, series] = puts.map((put) => put.data);
+  assert.equal(prop(copy, "VTODO", "DTSTART"), "20990108T080000");
+  assert.equal(prop(extra, "VTODO", "DTSTART"), "20990109T080000");
+  const moved = blockWith(series, "RRULE");
+  assert.match(moved, /DTSTART;TZID=Europe\/Berlin:20990112T080000\r\n/);
+  assert.match(moved, /RRULE:FREQ=WEEKLY;COUNT=2\r\n/);
+  assert.doesNotMatch(moved, /RDATE/);
+});
+
+test("the last open occurrence ends a series whose earlier ones were finished in another app", async () => {
+  const single = MASTER.map((line) => line.replace("FREQ=DAILY", "FREQ=DAILY;COUNT=2"));
+  const { completer, puts } = makeCompleter(calendar(single, override("05", { status: "COMPLETED" })));
+  const result = await completer.completeVTodo({}, FILENAME);
+  assert.equal(result.new, null);
+  assert.equal(puts.length, 1);
+  const master = blockWith(puts[0].data, "RRULE");
+  assert.match(master, /DTSTART;TZID=Europe\/Berlin:20990106T080000\r\n/);
+  assert.match(master, /STATUS:COMPLETED\r\n/);
+});
