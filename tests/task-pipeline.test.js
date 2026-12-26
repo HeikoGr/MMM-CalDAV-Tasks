@@ -160,8 +160,8 @@ function seriesWithOverride(overrideLines, { seriesFirst = true, start = "DTSTAR
   return { filename: "series.ics", icsStr };
 }
 
-function displayed(icsStrings) {
-  const config = normalizeConfig({ webDavAuth: auth, showWithoutDue: true, showWithoutStart: true });
+function displayed(icsStrings, options = {}) {
+  const config = normalizeConfig({ webDavAuth: auth, showWithoutDue: true, showWithoutStart: true, ...options });
   return buildTaskLists([{ url: "cal", summary: "Cal", icsStrings }], config, new Date("2026-11-12T12:00:00Z"))
     .calendars[0].tasks;
 }
@@ -193,17 +193,49 @@ test("a date the moved occurrence no longer has is not taken from the series", (
   assert.equal(task.dueISO, null);
 });
 
-test("the series is shown as it is while another occurrence was moved, or this one is finished", () => {
-  for (const [label, lines] of [
-    ["a later one", ["RECURRENCE-ID:20261115T080000Z", "DTSTART:20261115T150000Z"]],
-    ["completed", ["RECURRENCE-ID:20261113T080000Z", "DTSTART:20261113T150000Z", "STATUS:COMPLETED"]],
-    ["cancelled", ["RECURRENCE-ID:20261113T080000Z", "DTSTART:20261113T150000Z", "STATUS:CANCELLED"]],
+test("the series is shown as it is while only a later occurrence was moved", () => {
+  const tasks = displayed([seriesWithOverride(["RECURRENCE-ID:20261115T080000Z", "DTSTART:20261115T150000Z"])]);
+  assert.deepEqual(
+    tasks.map((task) => [task.summary, task.startISO]),
+    [["Series", "2026-11-13T08:00:00.000Z"]],
+  );
+});
+
+/** A series in 2099, so that today's date plays no part; `lines` is the changed occurrence. */
+function futureSeries(rule, lines, extra = []) {
+  const { icsStr, filename } = seriesWithOverride(["RECURRENCE-ID:20990113T080000Z", ...lines], {
+    start: "DTSTART:20990113T080000Z",
+  });
+  const changed = icsStr
+    .replace("DUE:20261113T100000Z", "DUE:20990113T100000Z")
+    .replace("RRULE:FREQ=DAILY", [`RRULE:${rule}`, ...extra].join("\r\n"));
+  return { filename, icsStr: changed };
+}
+
+test("an occurrence finished in another app gives way to the next open one", () => {
+  const options = { startsInDays: 1e6, dueInDays: 1e6, hideCompletedTasksAfter: 1e6 };
+  for (const [label, status, extra, start] of [
+    ["completed", "COMPLETED", [], "2099-01-14T08:00:00.000Z"],
+    ["cancelled", "CANCELLED", [], "2099-01-14T08:00:00.000Z"],
+    ["an additional date comes first", "COMPLETED", ["RDATE:20990113T120000Z"], "2099-01-13T12:00:00.000Z"],
   ]) {
-    const tasks = displayed([seriesWithOverride(lines)]);
-    assert.deepEqual(
-      tasks.map((task) => [task.summary, task.startISO]),
-      [["Series", "2026-11-13T08:00:00.000Z"]],
-      label,
+    const [task] = displayed(
+      [futureSeries("FREQ=DAILY", ["DTSTART:20990113T090000Z", `STATUS:${status}`], extra)],
+      options,
     );
+    assert.equal(task.summary, "Series", label);
+    assert.equal(task.startISO, start, label);
+    assert.equal(new Date(task.dueISO) - new Date(task.startISO), 2 * 60 * 60 * 1000, label);
+    assert.notEqual(task.status, "COMPLETED", label);
+    assert.equal(task.rrule, true, label);
   }
+
+  const lines = ["DTSTART:20990113T090000Z", "STATUS:COMPLETED", "COMPLETED:20261112T100000Z"];
+  const [ended] = displayed([futureSeries("FREQ=DAILY;COUNT=1", lines)], options);
+  assert.equal(ended.status, "COMPLETED", "nothing is left: the series is done");
+});
+
+test("a series with a rule that cannot be read is still shown", () => {
+  const series = futureSeries("FREQ=SOMETIMES", ["DTSTART:20990113T090000Z", "STATUS:COMPLETED"]);
+  assert.equal(displayed([series], { startsInDays: 1e6, dueInDays: 1e6 }).length, 1);
 });
