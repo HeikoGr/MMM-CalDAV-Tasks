@@ -644,6 +644,19 @@ test("a recurring task without any date completes in place", async () => {
   assert.match(puts[0].data, /STATUS:COMPLETED\r\n/);
 });
 
+test("a task without CREATED gets COMPLETED inside the task, not after the end of the file", async () => {
+  for (const [label, rrule] of [
+    ["single task", null],
+    ["recurring task", "FREQ=DAILY"],
+  ]) {
+    // CREATED is optional (RFC 5545).
+    const { completer, puts } = makeCompleter(buildIcs({ rrule }).replace(/CREATED:.*\r\n/, ""));
+    await completer.completeVTodo({}, FILENAME, new Date("2026-09-22T12:00:00Z"));
+    assert.match(blocksOf(puts[0].data)[0], /\r\nCOMPLETED:20260922T120000Z\r\n/, label);
+    assert.ok(puts[0].data.endsWith("END:VTODO\r\nEND:VCALENDAR\r\n"), label);
+  }
+});
+
 /** A series of whole objects after completing its occurrence of 2099-01-05 (a Monday). */
 async function completeWithRdate(lines, { rrule = "FREQ=WEEKLY", start = "DTSTART:20990105T080000Z", due } = {}) {
   const ics = calendar([
