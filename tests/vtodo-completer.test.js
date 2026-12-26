@@ -523,3 +523,123 @@ test("an unreadable exclusion does not block completing the task", async () => {
   const { series } = await moveSeries("FREQ=DAILY", ["EXDATE:", "EXDATE:soon,20990106T080000Z"]);
   assert.equal(prop(series, "VTODO", "DTSTART"), "20990107T080000Z");
 });
+
+// An occurrence that was changed on its own is a second VTODO in the same object: same UID,
+// no RRULE, and a RECURRENCE-ID with the date it originally had.
+const MASTER = [
+  "BEGIN:VTODO",
+  `UID:${UID}`,
+  "SUMMARY:Series",
+  "DTSTART;TZID=Europe/Berlin:20990105T080000",
+  "DUE;TZID=Europe/Berlin:20990105T100000",
+  "RRULE:FREQ=DAILY",
+  "STATUS:NEEDS-ACTION",
+  "END:VTODO",
+];
+
+function override(day, { id = `RECURRENCE-ID;TZID=Europe/Berlin:209901${day}T080000`, status = "NEEDS-ACTION" } = {}) {
+  return [
+    "BEGIN:VTODO",
+    `UID:${UID}`,
+    `SUMMARY:Moved ${day}`,
+    id,
+    `DTSTART;TZID=Europe/Berlin:209901${day}T150000`,
+    `DUE;TZID=Europe/Berlin:209901${day}T160000`,
+    `STATUS:${status}`,
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    "TRIGGER:-PT5M",
+    "END:VALARM",
+    "END:VTODO",
+  ];
+}
+
+const calendar = (...blocks) => ["BEGIN:VCALENDAR", "VERSION:2.0", ...blocks.flat(), "END:VCALENDAR", ""].join("\r\n");
+const blocksOf = (ics) => ics.match(/BEGIN:VTODO[\s\S]*?END:VTODO/g);
+const blockWith = (ics, text) => blocksOf(ics).find((block) => block.includes(text));
+
+test("a series with a moved occurrence moves on, whatever the order in the file", async () => {
+  const moved = override("08");
+  for (const [label, ics] of [
+    ["series first", calendar(MASTER, moved)],
+    ["moved occurrence first", calendar(moved, MASTER)],
+  ]) {
+    const { completer, puts } = makeCompleter(ics);
+    await completer.completeVTodo({}, FILENAME);
+
+    const [copy, series] = puts.map((put) => put.data);
+    assert.equal(blocksOf(copy).length, 1, `${label}: the copy holds the finished occurrence only`);
+    assert.match(copy, /SUMMARY:Series\r\n/, label);
+    assert.match(copy, /STATUS:COMPLETED\r\n/, label);
+    assert.doesNotMatch(copy, /RRULE|RECURRENCE-ID/, label);
+
+    const master = blockWith(series, "RRULE");
+    assert.match(master, /DTSTART;TZID=Europe\/Berlin:20990106T080000\r\n/, label);
+    assert.match(master, /SUMMARY:Series\r\n/, label);
+    assert.equal(blockWith(series, "RECURRENCE-ID"), moved.join("\r\n"), `${label}: the moved one is untouched`);
+    assert.ok(series.endsWith("END:VTODO\r\nEND:VCALENDAR\r\n"), label);
+  }
+});
+
+test("completing an occurrence that was moved records it as it was moved", async () => {
+  for (const id of ["RECURRENCE-ID;TZID=Europe/Berlin:20990105T080000", "RECURRENCE-ID:20990105T070000Z"]) {
+    const later = override("08");
+    const { completer, puts } = makeCompleter(calendar(MASTER, override("05", { id }), later));
+    await completer.completeVTodo({}, FILENAME);
+
+    const [copy, series] = puts.map((put) => put.data);
+    assert.equal(blocksOf(copy).length, 1, id);
+    assert.match(copy, /SUMMARY:Moved 05\r\n/, id);
+    assert.match(copy, /DTSTART;TZID=Europe\/Berlin:20990105T150000\r\n/, id);
+    assert.match(copy, /STATUS:COMPLETED\r\n/, id);
+    assert.doesNotMatch(copy, /RECURRENCE-ID|RRULE|VALARM/, id);
+    assert.ok(!copy.includes(UID), "a UID of its own");
+
+    assert.ok(!series.includes("Moved 05"), "the finished occurrence leaves the series");
+    assert.equal(blockWith(series, "Moved 08"), later.join("\r\n"));
+    assert.match(blockWith(series, "RRULE"), /DTSTART;TZID=Europe\/Berlin:20990106T080000\r\n/);
+  }
+});
+
+test("occurrences that were finished or cancelled on their own are skipped", async () => {
+  const { completer, puts } = makeCompleter(
+    calendar(override("06", { status: "COMPLETED" }), MASTER, override("07", { status: "CANCELLED" }), override("08")),
+  );
+  await completer.completeVTodo({}, FILENAME);
+  const series = puts[1].data;
+  assert.match(blockWith(series, "RRULE"), /DTSTART;TZID=Europe\/Berlin:20990108T080000\r\n/);
+  assert.equal(blocksOf(series).length, 4, "their records stay in the object");
+});
+
+test("the last occurrence of a series completes the series and its moved form", async () => {
+  const single = MASTER.map((line) => line.replace("FREQ=DAILY", "FREQ=DAILY;COUNT=1"));
+  const { completer, puts } = makeCompleter(calendar(override("05"), single));
+  const result = await completer.completeVTodo({}, FILENAME);
+  assert.equal(result.new, null);
+  assert.equal(puts.length, 1);
+  assert.deepEqual(
+    blocksOf(puts[0].data).map((block) => /STATUS:(\S+)/.exec(block)[1]),
+    ["COMPLETED", "COMPLETED"],
+  );
+});
+
+test("reopening a series leaves its moved occurrences alone", async () => {
+  const done = override("04", { status: "COMPLETED" });
+  const { completer, puts } = makeCompleter(
+    calendar(
+      done,
+      MASTER.map((line) => line.replace("NEEDS-ACTION", "COMPLETED")),
+    ),
+  );
+  await completer.uncompleteVTodo({}, FILENAME);
+  assert.match(blockWith(puts[0].data, "RRULE"), /STATUS:NEEDS-ACTION\r\n/);
+  assert.equal(blockWith(puts[0].data, "RECURRENCE-ID"), done.join("\r\n"));
+});
+
+test("a recurring task without any date completes in place", async () => {
+  const undated = MASTER.filter((line) => !/^(DTSTART|DUE)/.test(line));
+  const { completer, puts } = makeCompleter(calendar(undated));
+  const result = await completer.completeVTodo({}, FILENAME);
+  assert.equal(result.new, null);
+  assert.match(puts[0].data, /STATUS:COMPLETED\r\n/);
+});
