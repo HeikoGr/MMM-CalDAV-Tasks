@@ -35,8 +35,11 @@ the mirror itself.
 
 For a recurring task, completing one occurrence writes a separate, completed copy of that
 occurrence and moves the series on to its next due date - so the history stays and the
-series keeps running. When the recurrence rule has no occurrence left, the task is simply
-completed and the series ends.
+series keeps running. When the series has no occurrence left, the task is simply completed
+and the series ends.
+
+A series can have additional dates outside its regular rhythm (`RDATE`). If one of them comes
+before the next regular occurrence, it appears as a separate task next to the series.
 
 If a write is rejected by the server, the module shows "Update failed / Showing previous
 data" and the task returns to its previous state right away. The notice stays until the

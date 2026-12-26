@@ -643,3 +643,156 @@ test("a recurring task without any date completes in place", async () => {
   assert.equal(result.new, null);
   assert.match(puts[0].data, /STATUS:COMPLETED\r\n/);
 });
+
+/** A series of whole objects after completing its occurrence of 2099-01-05 (a Monday). */
+async function completeWithRdate(lines, { rrule = "FREQ=WEEKLY", start = "DTSTART:20990105T080000Z", due } = {}) {
+  const ics = calendar([
+    "BEGIN:VTODO",
+    `UID:${UID}`,
+    "SUMMARY:Water the plants",
+    start,
+    due ?? start.replace("DTSTART", "DUE").replace("T08", "T10"),
+    ...(rrule ? [`RRULE:${rrule}`] : []),
+    "STATUS:NEEDS-ACTION",
+    ...lines,
+    "END:VTODO",
+  ]);
+  const { completer, puts } = makeCompleter(ics);
+  const result = await completer.completeVTodo({}, FILENAME);
+  return {
+    result,
+    puts,
+    copy: puts.find((put) => put.filename !== FILENAME)?.data,
+    extra: puts.length === 3 ? puts[1] : null,
+    series: puts.find((put) => put.filename === FILENAME).data,
+  };
+}
+
+test("an additional date (RDATE) before the next regular one becomes a task of its own", async () => {
+  const { puts, copy, extra, series } = await completeWithRdate(["RDATE:20990108T090000Z,20990120T090000Z"]);
+
+  assert.equal(puts.length, 3);
+  assert.equal(prop(copy, "VTODO", "STATUS"), "COMPLETED");
+  assert.doesNotMatch(copy, /RDATE|RRULE/);
+
+  assert.equal(prop(extra.data, "VTODO", "DTSTART"), "20990108T090000Z");
+  assert.equal(prop(extra.data, "VTODO", "DUE"), "20990108T110000Z", "the duration stays");
+  assert.equal(prop(extra.data, "VTODO", "STATUS"), "NEEDS-ACTION");
+  assert.equal(prop(extra.data, "VTODO", "SUMMARY"), "Water the plants");
+  assert.doesNotMatch(extra.data, /RDATE|RRULE/);
+  assert.notEqual(prop(extra.data, "VTODO", "UID"), UID);
+  assert.equal(extra.options.create, true);
+  assert.ok(extra.filename.includes(prop(extra.data, "VTODO", "UID")));
+
+  // The rule counts from DTSTART: moved to the Thursday, the series would continue on Thursdays.
+  assert.equal(prop(series, "VTODO", "DTSTART"), "20990112T080000Z");
+  assert.equal(prop(series, "VTODO", "RDATE"), "20990120T090000Z", "the later one waits for its turn");
+});
+
+test("several additional dates before the next regular one share one task", async () => {
+  const { puts, extra } = await completeWithRdate([
+    "RDATE:20990110T080000Z",
+    "RDATE:20990108T080000Z,20990107T080000Z",
+  ]);
+  assert.equal(puts.length, 3);
+  assert.equal(prop(extra.data, "VTODO", "DTSTART"), "20990107T080000Z");
+  assert.deepEqual(extra.data.match(/^RDATE:.*$/gm), ["RDATE:20990110T080000Z", "RDATE:20990108T080000Z"]);
+});
+
+test("a series of RDATE only moves from date to date and then ends", async () => {
+  const first = await completeWithRdate(["RDATE:20990120T080000Z,20990108T080000Z"], { rrule: null });
+  assert.equal(first.puts.length, 2);
+  assert.equal(prop(first.series, "VTODO", "DTSTART"), "20990108T080000Z");
+  assert.equal(prop(first.series, "VTODO", "RDATE"), "20990120T080000Z");
+  assert.equal(prop(first.series, "VTODO", "UID"), UID);
+
+  const last = makeCompleter(first.series);
+  await last.completer.completeVTodo({}, FILENAME);
+  assert.equal(prop(last.puts[1].data, "VTODO", "DTSTART"), "20990120T080000Z");
+  assert.doesNotMatch(last.puts[1].data, /RDATE/);
+
+  const end = makeCompleter(last.puts[1].data);
+  await end.completer.completeVTodo({}, FILENAME);
+  assert.equal(end.puts.length, 1);
+  assert.equal(prop(end.puts[0].data, "VTODO", "STATUS"), "COMPLETED");
+});
+
+test("additional dates continue a series whose rule has ended", async () => {
+  const { puts, series } = await completeWithRdate(["RDATE:20990120T080000Z,20990208T080000Z"], {
+    rrule: "FREQ=WEEKLY;COUNT=1",
+  });
+  assert.equal(puts.length, 2);
+  assert.equal(prop(series, "VTODO", "DTSTART"), "20990120T080000Z");
+  assert.doesNotMatch(series, /RRULE/, "the rule would start again at the new date");
+  assert.equal(prop(series, "VTODO", "RDATE"), "20990208T080000Z");
+});
+
+test("additional dates do not use up COUNT", async () => {
+  const { series } = await completeWithRdate(["RDATE:20990108T080000Z"], { rrule: "FREQ=WEEKLY;COUNT=3" });
+  assert.equal(prop(series, "VTODO", "RRULE"), "FREQ=WEEKLY;COUNT=2");
+});
+
+test("an additional date is ignored if it is excluded, past or a regular one anyway", async () => {
+  for (const [label, lines] of [
+    ["excluded", ["RDATE:20990108T080000Z", "EXDATE:20990108T080000Z"]],
+    ["in the past", ["RDATE:20990101T080000Z"]],
+    ["the current occurrence", ["RDATE:20990105T080000Z"]],
+    ["the next regular occurrence", ["RDATE:20990112T080000Z"]],
+    ["unreadable", ["RDATE:soon,"]],
+  ]) {
+    const { puts, series } = await completeWithRdate(lines);
+    assert.equal(puts.length, 2, label);
+    assert.equal(prop(series, "VTODO", "DTSTART"), "20990112T080000Z", label);
+  }
+});
+
+test("additional dates are understood in every form RFC 5545 allows", async () => {
+  const berlin = "DTSTART;TZID=Europe/Berlin:20990105T080000";
+  for (const [label, line, start, expected] of [
+    ["same time zone", "RDATE;TZID=Europe/Berlin:20990108T080000", berlin, "20990108T080000"],
+    ["UTC in a series with a time zone", "RDATE:20990108T070000Z", berlin, "20990108T080000"],
+    ["another time zone", "RDATE;TZID=America/New_York:20990108T020000", berlin, "20990108T080000"],
+    ["a time zone in a UTC series", "RDATE;TZID=Europe/Berlin:20990108T090000", undefined, "20990108T080000Z"],
+    ["all-day series", "RDATE;VALUE=DATE:20990108", "DTSTART;VALUE=DATE:20990105", "20990108"],
+    ["a date in a series with a time", "RDATE;VALUE=DATE:20990108", undefined, "20990108T080000Z"],
+    ["a period", "RDATE;VALUE=PERIOD:20990108T080000Z/PT1H", undefined, "20990108T080000Z"],
+  ]) {
+    const { extra } = await completeWithRdate([line], { start });
+    assert.equal(prop(extra?.data ?? "", "VTODO", "DTSTART"), expected, label);
+  }
+});
+
+test("an additional date today is not lost when the series fell behind", async () => {
+  const today = startOfToday.toISOString().slice(0, 10).replaceAll("-", "");
+  const { series } = await completeWithRdate([`RDATE;VALUE=DATE:${today}`], {
+    rrule: null,
+    start: "DTSTART;VALUE=DATE:20200105",
+  });
+  assert.equal(prop(series, "VTODO", "DTSTART"), today);
+});
+
+test("the changed form of an additional date moves along with it", async () => {
+  const id = "RECURRENCE-ID;TZID=Europe/Berlin:20990105T090000";
+  const master = MASTER.map((line) => line.replace("FREQ=DAILY", "FREQ=WEEKLY"));
+  master.splice(-1, 0, "RDATE;TZID=Europe/Berlin:20990108T080000");
+  const { completer, puts } = makeCompleter(calendar(master, override("08"), override("12"), override("05", { id })));
+  await completer.completeVTodo({}, FILENAME);
+
+  const extra = puts[1].data;
+  const uid = prop(extra, "VTODO", "UID");
+  assert.equal(blocksOf(extra).length, 2);
+  assert.ok(
+    blocksOf(extra).every((block) => block.includes(`UID:${uid}\r\n`)),
+    "one UID per object",
+  );
+  assert.match(blockWith(extra, "RECURRENCE-ID"), /SUMMARY:Moved 08\r\n/);
+  assert.ok(!puts[2].data.includes("Moved 08"));
+  assert.ok(puts[2].data.includes("Moved 12"));
+});
+
+test("a shortened RDATE list is folded like every long line", async () => {
+  const days = Array.from({ length: 12 }, (_, i) => `209902${String(i + 10)}T080000Z`);
+  const { series } = await completeWithRdate([`RDATE:20990108T080000Z,${days.join(",")}`]);
+  assert.ok(series.split("\r\n").every((line) => line.length <= 75));
+  assert.ok(series.replaceAll("\r\n ", "").includes(`\r\nRDATE:${days.join(",")}\r\n`));
+});
