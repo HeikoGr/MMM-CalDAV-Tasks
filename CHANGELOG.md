@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.7.0](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.6.0...v2.7.0) (2026-12-26)
+
+
+### 🔌 Features
+
+* **tasks:** support additional dates (RDATE) of recurring tasks ([#116](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/116)) ([56aed90](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/56aed9028ba74ad9cda129e6d99cab783fe43f77))
+
+
+### 🐛 Fixes
+
+* **tasks:** complete the series itself when single occurrences were moved ([#115](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/115)) ([6b7159d](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/6b7159dad30137c5b811197bfb0d7c18d9a691f8))
+* **tasks:** compute recurring tasks with rrule-temporal instead of the unmaintained rrule ([#112](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/112)) ([a1bfc34](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/a1bfc3422bd3849f2dbccf52fcceb9ae8b1c2c81))
+* **tasks:** follow RFC 5545 more closely and add a test suite for the standards ([#120](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/120)) ([6798f1f](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/6798f1fd4c6263545d8d1c2d9706350854538dc2))
+* **tasks:** show a moved occurrence of a series with its own date ([#118](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/118)) ([978c40d](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/978c40d4bdb126bf99cd3d817fd76d24751f2571))
+* **tasks:** skip an occurrence that another app finished on its own ([#119](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/119)) ([f9a945b](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/f9a945b3f4d537025a25ba42edead1228ca46025))
+* **tasks:** skip excluded dates when a recurring task moves on ([#114](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/114)) ([9857c0d](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/9857c0d08470f901ac3ca2ab6d7bb6d17199d9b9))
+* **tasks:** write the completion date inside the task when CREATED is missing ([#117](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/117)) ([a588099](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/a58809928a28b8451a3c07bc8afe214f8c831e1b))
+
+
+### 📚 Documentation
+
+* use npm ci in the wiki and drop dead links from the CLI guide ([#111](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/111)) ([0a27614](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/0a27614323a3ad3a3858e98c4464452a55c3d0f5))
+
 ## [2.6.0](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.5.5...v2.6.0) (2026-12-26)
 
 
