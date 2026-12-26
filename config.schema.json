@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MMM-CalDAV-Tasks configuration",
+  "description": "The config object of the module entry in MagicMirror's config.js. lib/config-validator.js checks the config against this file.",
+  "type": "object",
+  "required": ["webDavAuth"],
+  "properties": {
+    "webDavAuth": {
+      "type": "object",
+      "description": "CalDAV server and credentials.",
+      "required": ["url", "username", "password"],
+      "properties": {
+        "url": { "type": "string", "description": "DAV address, e.g. https://<your-nextcloud-server>/remote.php/dav/" },
+        "username": { "type": "string" },
+        "password": { "type": "string", "description": "Password or app password." }
+      }
+    },
+    "includeCalendars": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Names of the calendars to show. Empty means all calendars."
+    },
+    "updateInterval": {
+      "type": "number",
+      "minimum": 1000,
+      "default": 600000,
+      "description": "Refresh interval in milliseconds. Values below 30000 are raised to 30000."
+    },
+    "backgroundRefresh": {
+      "type": "boolean",
+      "default": true,
+      "description": "Keep refreshing while the module is hidden (e.g. under MMM-Carousel)."
+    },
+    "quietHours": {
+      "type": ["object", "null"],
+      "default": null,
+      "description": "Optional window without any polling, e.g. { from: \"23:00\", to: \"06:00\" }.",
+      "properties": {
+        "from": { "type": ["string", "number"], "description": "Start as \"HH:MM\" or as an hour." },
+        "to": { "type": ["string", "number"], "description": "End as \"HH:MM\" or as an hour." }
+      }
+    },
+    "requestTimeout": {
+      "type": "number",
+      "minimum": 1000,
+      "default": 30000,
+      "description": "Timeout in milliseconds for each CalDAV request and for a whole toggle."
+    },
+    "frontendTimeout": {
+      "type": "number",
+      "minimum": 1000,
+      "default": 60000,
+      "description": "Milliseconds until the module shows \"Request Timeout\" if the very first load got no answer."
+    },
+    "sortMethod": {
+      "type": "string",
+      "enum": ["priority", "priority desc", "created", "created desc", "modified", "modified desc"],
+      "default": "priority",
+      "description": "Order of the tasks without a manual sort order."
+    },
+    "colorize": { "type": "boolean", "default": false, "description": "Colorize icons based on task priority." },
+    "startsInDays": {
+      "type": "number",
+      "minimum": 0,
+      "default": 999999,
+      "description": "Show tasks starting within this number of days."
+    },
+    "dueInDays": {
+      "type": "number",
+      "minimum": 0,
+      "default": 999999,
+      "description": "Show tasks due within this number of days."
+    },
+    "displayStartDate": { "type": "boolean", "default": true, "description": "Show task start dates." },
+    "displayDueDate": { "type": "boolean", "default": true, "description": "Show task due dates." },
+    "showWithoutStart": { "type": "boolean", "default": true, "description": "Show tasks that have no start date." },
+    "showWithoutDue": { "type": "boolean", "default": true, "description": "Show tasks that have no due date." },
+    "hideCompletedTasksAfter": {
+      "type": "number",
+      "minimum": 0,
+      "default": 1,
+      "description": "Hide completed tasks after this number of days."
+    },
+    "completedTaskGracePeriod": {
+      "type": "number",
+      "minimum": 0,
+      "default": 60,
+      "description": "Seconds a just-completed task stays visible even if hideCompletedTasksAfter would hide it. 0 turns it off."
+    },
+    "dateFormat": {
+      "type": "string",
+      "default": "DD.MM.YYYY",
+      "description": "Output format for dates, with Moment.js tokens."
+    },
+    "headings": {
+      "type": "array",
+      "items": { "type": ["string", "null"] },
+      "default": [],
+      "description": "Headings over the calendars, in the order the calendars are shown."
+    },
+    "toggleTime": {
+      "type": "number",
+      "minimum": 100,
+      "default": 1000,
+      "description": "Long-press time in milliseconds before a task is toggled."
+    },
+    "showCompletionPercent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show completion progress as a percentage."
+    },
+    "mapEmptyPriorityTo": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 9,
+      "default": 5,
+      "description": "Priority used for tasks without one."
+    },
+    "mapEmptySortIndexTo": {
+      "type": "number",
+      "default": 999999,
+      "description": "Sort index used for tasks without one."
+    },
+    "highlightStartedTasks": {
+      "type": "boolean",
+      "default": true,
+      "description": "Highlight tasks that have already started."
+    },
+    "highlightOverdueTasks": { "type": "boolean", "default": true, "description": "Highlight overdue tasks." },
+    "pieChartBackgroundColor": {
+      "type": "string",
+      "default": "rgb(138, 138, 138)",
+      "description": "Background color of the completion pie chart."
+    },
+    "pieChartColor": {
+      "type": "string",
+      "default": "rgb(255, 255, 255)",
+      "description": "Foreground color of the completion pie chart."
+    },
+    "pieChartSize": { "type": "number", "minimum": 1, "default": 16, "description": "Pie chart size in pixels." },
+    "hideDateSectionOnCompletion": {
+      "type": "boolean",
+      "default": true,
+      "description": "Hide the date section once a task is completed."
+    },
+    "developerMode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Development aid: shows the default mouse cursor on the mirror page."
+    },
+    "logLevel": {
+      "type": "string",
+      "enum": ["none", "error", "warn", "info", "debug"],
+      "description": "Narrows MagicMirror's global logLevel for this module. Unset means the global level alone."
+    }
+  }
+}
