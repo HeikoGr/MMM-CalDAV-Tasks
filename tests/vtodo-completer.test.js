@@ -414,3 +414,54 @@ test("folded lines survive a parse and generate round-trip byte-identically", ()
     "A long description that a client folded at seventy-five octets",
   );
 });
+
+/** A series whose dates lie far ahead, so that today's date plays no part. */
+function buildFutureIcs(rrule) {
+  return buildIcs({ rrule })
+    .replace("DTSTART:20200105T080000Z", "DTSTART:20990105T080000Z")
+    .replace("DUE:20200105T100000Z", "DUE:20990105T100000Z");
+}
+
+test("an UNTIL without time zone neither fails nor outlives its end", async () => {
+  const running = makeCompleter(buildFutureIcs("FREQ=DAILY;UNTIL=20990106T080000"));
+  await running.completer.completeVTodo({}, FILENAME);
+  assert.equal(prop(running.puts[1].data, "VTODO", "DTSTART"), "20990106T080000Z");
+  assert.equal(
+    prop(running.puts[1].data, "VTODO", "RRULE"),
+    "FREQ=DAILY;UNTIL=20990106T080000",
+    "written back as read",
+  );
+
+  const ended = makeCompleter(buildFutureIcs("FREQ=DAILY;UNTIL=20990106T075959"));
+  const result = await ended.completer.completeVTodo({}, FILENAME);
+  assert.equal(result.new, null);
+  assert.equal(ended.puts.length, 1);
+});
+
+test("an UNTIL date includes its own day", async () => {
+  const { completer, puts } = makeCompleter(buildFutureIcs("FREQ=DAILY;UNTIL=20990106"));
+  await completer.completeVTodo({}, FILENAME);
+  assert.equal(prop(puts[1].data, "VTODO", "DTSTART"), "20990106T080000Z");
+});
+
+test("a rule that never matches completes in place", async () => {
+  for (const rrule of ["FREQ=MONTHLY;BYMONTH=2;BYMONTHDAY=30", "FREQ=YEARLY;INTERVAL=2;BYMONTH=2;BYMONTHDAY=29"]) {
+    const { completer, puts } = makeCompleter(buildFutureIcs(rrule));
+    const result = await completer.completeVTodo({}, FILENAME);
+    assert.equal(result.new, null, rrule);
+    assert.equal(prop(puts[0].data, "VTODO", "STATUS"), "COMPLETED", rrule);
+  }
+});
+
+test("a long COUNT series is moved on, not ended", async () => {
+  // More steps than rrule-temporal searches by default (10,000).
+  const { completer, puts } = makeCompleter(buildFutureIcs("FREQ=DAILY;COUNT=15000"));
+  await completer.completeVTodo({}, FILENAME);
+  assert.equal(prop(puts[1].data, "VTODO", "RRULE"), "FREQ=DAILY;COUNT=14999");
+});
+
+test("an invalid rule fails without writing anything", async () => {
+  const { completer, puts } = makeCompleter(buildFutureIcs("FREQ=SOMETIMES"));
+  await assert.rejects(completer.completeVTodo({}, FILENAME));
+  assert.equal(puts.length, 0);
+});
