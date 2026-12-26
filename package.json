@@ -1,6 +1,6 @@
 {
   "name": "mmm-caldav-tasks",
-  "version": "2.5.5",
+  "version": "2.6.0",
   "private": true,
   "description": "MagicMirror module to display and manage CalDAV tasks (to-dos)",
   "keywords": [
@@ -45,9 +45,9 @@
     "moment": "^2.31.0",
     "node-ical": "^0.27.7",
     "rrule": "^2.8.1",
-    "tsdav": "^2.5.2"
+    "tsdav": "^2.5.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11"
+    "@biomejs/biome": "^2.6.12"
   }
 }
