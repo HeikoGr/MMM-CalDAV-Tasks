@@ -51,7 +51,9 @@ This directory contains the repository's additional technical and development do
   `RECURRENCE-ID` in the same object. `splitOccurrences()` separates it from the series before
   anything is edited, and it is written back unchanged. The copy of a finished occurrence uses
   its changed form if there is one; occurrences already completed or cancelled on their own are
-  skipped. The display only shows the series itself, not the changed occurrences.
+  skipped. A series is displayed as its current occurrence, in its changed form if there is
+  one (`currentOccurrence()` in `lib/task-pipeline.js`); later changed occurrences show up when
+  it is their turn.
 - `lib/webDavHelper.js` keeps one logged-in client per account (URL + user + password) for
   ten minutes. The cache key is the account, so instances with different credentials never
   share a session.

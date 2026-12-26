@@ -809,3 +809,13 @@ test("a shortened RDATE list is folded like every long line", async () => {
   assert.ok(series.split("\r\n").every((line) => line.length <= 75));
   assert.ok(series.replaceAll("\r\n ", "").includes(`\r\nRDATE:${days.join(",")}\r\n`));
 });
+
+test("reopening the last occurrence also reopens its moved form", async () => {
+  const single = MASTER.map((line) => line.replace("FREQ=DAILY", "FREQ=DAILY;COUNT=1"));
+  const done = makeCompleter(calendar(single, override("05")));
+  await done.completer.completeVTodo({}, FILENAME);
+  const reopened = makeCompleter(done.puts[0].data);
+  await reopened.completer.uncompleteVTodo({}, FILENAME);
+  assert.equal(reopened.puts[0].data.match(/STATUS:NEEDS-ACTION/g).length, 2);
+  assert.doesNotMatch(reopened.puts[0].data, /COMPLETED/);
+});
