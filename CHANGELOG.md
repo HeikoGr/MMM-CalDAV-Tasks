@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.6.0](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.5.5...v2.6.0) (2026-12-26)
+
+
+### 🔌 Features
+
+* add config.schema.json and validate against it ([#105](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/105)) ([916bd56](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/916bd56211a11f212e6ed49b2797c0e242f2d1eb))
+
+
+### 🔧 Tooling
+
+* run dependabot auto merge on pull_request ([#109](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/109)) ([0cf86e2](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/0cf86e2f619fb4bf182f6d127552ccf4a523a0d5))
+
+
+### 🔧 Maintenance
+
+* **deps-dev:** bump @biomejs/biome from 2.6.11 to 2.6.12 in the npm-development group ([#106](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/106)) ([2470a58](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/2470a58c048a8ef544567d1e9f2633e83937833a))
+* **deps:** bump googleapis/release-please-action from 5.0.1 to 5.0.2 in the actions group ([#104](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/104)) ([2f07521](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/2f07521657ef35f4e70015c27b65e03e6222b75f))
+* **deps:** bump tsdav from 2.5.2 to 2.5.3 in the npm-production group ([#107](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/107)) ([d2f7da4](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/d2f7da45c72aa2d2d1f985c3ad613dc8b8bd02eb))
+
 ## [2.5.5](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.5.4...v2.5.5) (2026-12-15)
 
 
