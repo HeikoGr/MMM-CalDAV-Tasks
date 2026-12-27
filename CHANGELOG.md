@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.8.1](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.8.0...v2.8.1) (2026-12-27)
+
+
+### 🐛 Fixes
+
+* **render:** show dates in the MagicMirror language ([#127](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/127)) ([8943e7d](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/8943e7d1561bb5c5e318747916fc4299b503d6d7))
+* show the main branch hint in amber instead of error red ([#125](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/125)) ([d6d0dc7](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/d6d0dc7bf90e62ff01adbfcde653fc84312ac5cc))
+
 ## [2.8.0](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.7.0...v2.8.0) (2026-12-27)
 
 

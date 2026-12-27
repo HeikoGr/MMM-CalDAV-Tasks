@@ -218,7 +218,7 @@ async function fetchTasks() {
 
             // Due date
             if (task.due) {
-              const dueDate = task.dueFormatted || task.due;
+              const dueDate = task.dueDateOnly ? task.dueISO.slice(0, 10) : task.dueISO;
               const isOverdue = new Date(task.due) < new Date() && task.status !== "COMPLETED";
               console.log(`          📅 Due: ${dueDate}${isOverdue ? " ⚠️ OVERDUE" : ""}`);
             }

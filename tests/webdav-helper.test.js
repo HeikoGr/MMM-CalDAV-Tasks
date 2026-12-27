@@ -54,7 +54,7 @@ const icsStr = [
 ].join("\r\n");
 
 test("parseList normalises dates to ISO for the frontend", () => {
-  const [task] = parseList([{ filename: "https://dav.example/u/t/AAAA.ics", icsStr }], "DD.MM.YYYY HH:mm");
+  const [task] = parseList([{ filename: "https://dav.example/u/t/AAAA.ics", icsStr }]);
 
   assert.equal(task.filename, "https://dav.example/u/t/AAAA.ics");
   assert.equal(task.dueISO, "2026-09-22T10:00:00.000Z");
@@ -63,15 +63,16 @@ test("parseList normalises dates to ISO for the frontend", () => {
   assert.equal(task.dueDateOnly, false);
 });
 
-test("an all-day task is not rendered with a misleading 00:00", () => {
+test("an all-day date is sent as a calendar day, without a time zone", () => {
   const allDay = icsStr
     .replace("DTSTART:20260922T080000Z", "DTSTART;VALUE=DATE:20260922")
     .replace("DUE:20260922T100000Z", "DUE;VALUE=DATE:20260923");
 
-  const [task] = parseList([{ filename: "https://dav.example/u/t/AAAA.ics", icsStr: allDay }], "DD.MM.YYYY HH:mm");
+  const [task] = parseList([{ filename: "https://dav.example/u/t/AAAA.ics", icsStr: allDay }]);
 
   assert.equal(task.dueDateOnly, true);
-  assert.ok(!task.dueFormatted.includes(":"), task.dueFormatted);
+  assert.equal(task.startISO, "2026-09-22T00:00:00");
+  assert.equal(task.dueISO, "2026-09-23T00:00:00");
 });
 
 test("non-VTODO components are ignored", () => {
@@ -80,7 +81,7 @@ test("non-VTODO components are ignored", () => {
     "BEGIN:VEVENT\r\nUID:EVENT\r\nSUMMARY:Not a task\r\nEND:VEVENT\r\nBEGIN:VTODO",
   );
 
-  const tasks = parseList([{ filename: "https://dav.example/u/t/AAAA.ics", icsStr: withEvent }], "DD.MM.YYYY");
+  const tasks = parseList([{ filename: "https://dav.example/u/t/AAAA.ics", icsStr: withEvent }]);
 
   assert.equal(tasks.length, 1);
   assert.equal(tasks[0].summary, "Timed task");

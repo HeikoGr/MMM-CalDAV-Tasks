@@ -86,6 +86,13 @@
   line-height: 1.4em;
 }
 
+/* Same box for a hint: nothing is broken, so amber instead of red */
+.MMM-CalDAV-Tasks-notice {
+  border-left-color: #d9a520;
+  background: rgba(217, 165, 32, 0.12);
+  color: #e6c36a;
+}
+
 .MMM-CalDAV-Tasks-error-title {
   margin-bottom: 0.2em;
   font-weight: 700;
