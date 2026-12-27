@@ -53,13 +53,13 @@ pass. For a deliberate exception, add `[allow-scope-mismatch]` to the PR title.
 
 4. Create a PR
 
-- Open the PR against `develop` (not `master`) with testing steps. CI runs lint, tests and the PR
+- Open the PR against `develop` (not `main`) with testing steps. CI runs lint, tests and the PR
   title checks.
 
 5. Releases
 
 Releases are prepared on `develop`: release-please keeps a `chore(develop): release x.y.z` PR up to
-date. Merging it bumps the version and writes the changelog entry on `develop`. A PR to `master`
+date. Merging it bumps the version and writes the changelog entry on `develop`. A PR to `main`
 (merge commit) is then opened for exactly that release commit and merges itself once its checks
 pass; the merge tags the release and creates the GitHub release.
 

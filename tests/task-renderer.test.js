@@ -204,3 +204,17 @@ test("config.headings puts one heading over each calendar's list, before its fir
   const [firstList] = dom.byClass("MMM-CalDAV-Tasks-Calendar-wrapper")[0].children.filter((c) => c.tagName === "ul");
   assert.equal(firstList.children[0], headings[0]);
 });
+
+test("a notice is shown above the task list, which stays", (t) => {
+  t.after(installFakeDocument());
+  const dom = TaskRenderer.renderModule({
+    toDoList: [{ summary: "Home", tasks: [task()] }],
+    error: null,
+    notice: { title: "Switch to main", lines: ["See README"] },
+    config,
+  });
+
+  assert.equal(dom.children[0].className, "MMM-CalDAV-Tasks-error");
+  assert.equal(dom.byClass("MMM-CalDAV-Tasks-error-title")[0].textContent, "Switch to main");
+  assert.equal(dom.byClass("MMM-CalDAV-Tasks-Summary")[0].textContent, "Trash");
+});
