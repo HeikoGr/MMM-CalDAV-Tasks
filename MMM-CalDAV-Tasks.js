@@ -115,6 +115,8 @@ Module.register("MMM-CalDAV-Tasks", {
 
   getScripts() {
     return [
+      // Shipped with MagicMirror; formats the dates in lib/task-renderer.js.
+      "moment.js",
       this.file("lib/mmm-shared/mmm-shared.js"),
       this.file("lib/task-renderer.js"),
       this.file("lib/long-press.js"),

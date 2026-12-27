@@ -36,7 +36,7 @@ All options with type, default and allowed values are also in
 | --- | --- |
 | `displayStartDate` | Show task start dates. |
 | `displayDueDate` | Show task due dates. |
-| `dateFormat` | Output format for displayed dates using Moment.js tokens. Dates within a week are shown relative ("tomorrow", "2 days ago") in the MagicMirror language instead; all-day tasks drop the time tokens. |
+| `dateFormat` | Output format for displayed dates using Moment.js tokens. Names of days and months follow the MagicMirror language. Dates within a week are shown relative ("tomorrow", "2 days ago") in the MagicMirror language instead; all-day tasks drop the time tokens. |
 | `colorize` | Colorize icons based on task priority. |
 | `showCompletionPercent` | Show completion progress as a percentage. |
 | `highlightStartedTasks` | Highlight tasks that have already started. |
