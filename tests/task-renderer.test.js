@@ -214,7 +214,7 @@ test("a notice is shown above the task list, which stays", (t) => {
     config,
   });
 
-  assert.equal(dom.children[0].className, "MMM-CalDAV-Tasks-error");
+  assert.equal(dom.children[0].className, "MMM-CalDAV-Tasks-error MMM-CalDAV-Tasks-notice", "amber, not red");
   assert.equal(dom.byClass("MMM-CalDAV-Tasks-error-title")[0].textContent, "Switch to main");
   assert.equal(dom.byClass("MMM-CalDAV-Tasks-Summary")[0].textContent, "Trash");
 });
