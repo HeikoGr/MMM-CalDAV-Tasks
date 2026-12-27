@@ -231,3 +231,13 @@ test("each instance logs at its own logLevel", async (t) => {
   assert.equal(fetchLines(verbose).length, 1, "the debug instance logs its fetch");
   assert.equal(fetchLines(quiet).length, 0, "the warn instance stays quiet, although configured first");
 });
+
+test("CONFIGURED tells the display whether the installation is on the legacy branch", async (t) => {
+  const { helper, events } = startHelper(t, OPEN_TASK);
+  helper.onLegacyBranch = true;
+
+  send(helper, "CONFIGURE", { config });
+  await settle();
+
+  assert.deepEqual(events("CONFIGURED").at(-1).payload.data, { onLegacyBranch: true });
+});

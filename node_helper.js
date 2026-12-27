@@ -14,6 +14,7 @@ const shared = require("./lib/mmm-shared/mmm-shared");
 const { fetchCalendarData } = require("./lib/webDavHelper");
 const { normalizeConfig } = require("./lib/config-validator");
 const { setLogger } = require("./lib/logger");
+const { SWITCH_COMMAND, isOnLegacyBranch } = require("./lib/legacy-branch");
 const { createInstanceHub, formatLogEntry } = require("./lib/mmm-shared/backend-session");
 const { buildTaskLists } = require("./lib/task-pipeline");
 const { toggleTask } = require("./lib/task-toggle");
@@ -48,6 +49,11 @@ module.exports = NodeHelper.create({
     // The lib/ modules without an instance (DAV login, write errors) log here.
     setLogger(this.logger);
 
+    this.onLegacyBranch = isOnLegacyBranch(__dirname);
+    if (this.onLegacyBranch) {
+      this.logger.warn(`This installation still follows the old branch "master". Switch once: ${SWITCH_COMMAND}`);
+    }
+
     /*
      * The frontend sends its config once (CONFIGURE) and reports whether it is
      * visible (SESSION_STATE). The hub keeps one backend schedule per instance
@@ -68,6 +74,7 @@ module.exports = NodeHelper.create({
       onConfigured: (identifier, config) => {
         this.logLevels.set(identifier, config.logLevel);
       },
+      describe: () => ({ onLegacyBranch: this.onLegacyBranch }),
       fetch: ({ identifier, config, reason }) => this.fetchTasks(identifier, config, reason),
     });
 

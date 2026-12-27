@@ -190,6 +190,12 @@ Module.register("MMM-CalDAV-Tasks", {
       }
 
       switch (payload.action) {
+        case "CONFIGURED":
+          if (payload.data?.onLegacyBranch) {
+            this.onLegacyBranch = true;
+            this.lifecycle.render();
+          }
+          break;
         case "DATA":
           this.clearLoadingTimeout();
           this.toDoList = payload.data;
@@ -262,6 +268,9 @@ Module.register("MMM-CalDAV-Tasks", {
     return TaskRenderer.renderModule({
       toDoList: this.toDoList,
       error: this.error,
+      notice: this.onLegacyBranch
+        ? { title: this.translate("LEGACY_BRANCH_TITLE"), lines: [this.translate("LEGACY_BRANCH")] }
+        : null,
       config: this.config,
       identifier: this.identifier,
       language: this.getLanguage(),
