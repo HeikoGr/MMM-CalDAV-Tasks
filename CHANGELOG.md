@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.8.0](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.7.0...v2.8.0) (2026-12-27)
+
+
+### 🔌 Features
+
+* hint on the mirror when the installation still follows master ([#122](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/122)) ([a0eac13](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/a0eac1392214274ebaa5f303f95a9999a9c1bb6c))
+
 ## [2.7.0](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.6.0...v2.7.0) (2026-12-26)
 
 
