@@ -14,5 +14,7 @@
   "CONFIG_URL_MISSING": "Required config \"webDavAuth.url\" is missing.",
   "CONFIG_URL_HINT": "Please configure your CalDAV server URL, username and password.",
   "CONFIG_CREDENTIALS_MISSING": "Required credentials missing in webDavAuth.",
-  "CONFIG_CREDENTIALS_HINT": "Please provide username and password (use an app password!)."
+  "CONFIG_CREDENTIALS_HINT": "Please provide username and password (use an app password!).",
+  "LEGACY_BRANCH_TITLE": "Please switch to the main branch",
+  "LEGACY_BRANCH": "This installation still follows the old branch \"master\". How to switch: README, section \"Update\"."
 }
