@@ -15,7 +15,18 @@ const config = {
   showCompletionPercent: false,
   headings: [],
   toggleTime: 1000,
+  dateFormat: "dddd, D. MMMM HH:mm",
 };
+
+/** Stands in for the moment.js that MagicMirror loads; shows what it was asked for. */
+function installFakeMoment(t) {
+  globalThis.moment = (date) => ({
+    locale: (language) => ({ format: (format) => `${date.toISOString()}|${language}|${format}` }),
+  });
+  t.after(() => {
+    delete globalThis.moment;
+  });
+}
 
 function task(overrides = {}) {
   return {
@@ -80,7 +91,7 @@ test("an overdue task gets its badge, a completed one hides its dates", (t) => {
       {
         summary: "Home",
         tasks: [
-          task({ dueISO: "2026-09-20T10:00:00Z", dueFormatted: "20.09.2026" }),
+          task({ dueISO: "2026-09-20T10:00:00Z" }),
           task({ uid: "u2", status: "COMPLETED", dueISO: "2026-09-20T10:00:00Z" }),
         ],
       },
@@ -93,6 +104,28 @@ test("an overdue task gets its badge, a completed one hides its dates", (t) => {
   const [open, done] = dom.byClass("MMM-CalDAV-Tasks-Date-Section");
   assert.equal(open.byClass("MMM-CalDAV-Tasks-Overdue").length, 1);
   assert.equal(done.style.display, "none");
+});
+
+test("dates further out are formatted in the mirror's language, near ones are relative", (t) => {
+  installFakeMoment(t);
+  const now = new Date("2026-09-23T12:00:00Z");
+  const label = (iso, dateOnly = false, overrides = {}) =>
+    TaskRenderer.formatDateLabel(new Date(iso), dateOnly, { config, now, language: "de", ...overrides });
+
+  assert.equal(label("2026-12-25T10:00:00.000Z"), "2026-12-25T10:00:00.000Z|de|dddd, D. MMMM HH:mm");
+  assert.equal(label("2026-12-25T10:00:00.000Z", true), "2026-12-25T10:00:00.000Z|de|dddd, D. MMMM");
+  assert.equal(label("2026-09-25T12:00:00.000Z"), "übermorgen");
+  assert.equal(label("2026-09-23T13:00:00.000Z"), "2026-09-23T13:00:00.000Z|de|dddd, D. MMMM HH:mm", "due today");
+  assert.equal(label("2026-09-23T12:00:00.000Z", true), "heute", "all day today");
+  assert.equal(label("2026-10-03T12:00:00.000Z", false, { config: { ...config, dateFormat: "" } }), "in 10 Tagen");
+});
+
+test("without moment.js a date is still shown", () => {
+  const now = new Date("2026-09-23T12:00:00Z");
+  assert.equal(
+    TaskRenderer.formatDateLabel(new Date("2026-10-03T12:00:00Z"), false, { config, now, language: "en" }),
+    "in 10 days",
+  );
 });
 
 test("a long press flips the item and reports the state it now shows", (t) => {

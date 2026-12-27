@@ -42,7 +42,6 @@
     "debug:fetch": "node scripts/cli-debug.js fetch"
   },
   "dependencies": {
-    "moment": "^2.31.0",
     "node-ical": "^0.27.7",
     "rrule-temporal": "^2.3.2",
     "tsdav": "^2.5.3"
