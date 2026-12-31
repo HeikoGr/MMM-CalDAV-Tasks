@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.8.2](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.8.1...v2.8.2) (2026-12-31)
+
+
+### 🔧 Maintenance
+
+* **deps:** bump googleapis/release-please-action from 5.0.2 to 5.0.4 in the actions group ([#129](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/129)) ([daeca6d](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/daeca6d0cd19e5a9b2c45795ec4cc95f68f6998f))
+* **deps:** bump node-ical from 0.27.7 to 0.28.0 in the npm-production group ([#130](https://github.com/HeikoGr/MMM-CalDAV-Tasks/issues/130)) ([0d0a375](https://github.com/HeikoGr/MMM-CalDAV-Tasks/commit/0d0a375721d8983a8813b42bc9e2c81aff6d9110))
+
 ## [2.8.1](https://github.com/HeikoGr/MMM-CalDAV-Tasks/compare/v2.8.0...v2.8.1) (2026-12-27)
 
 
